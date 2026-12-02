@@ -503,6 +503,17 @@ fn print_message(
         Output::enable_ansi_colors_stdout()
     };
 
+    // console.assert(false, ...) needs to print "Assertion failed: " prefix
+    // before the user-provided message values.
+    if message_type == MessageType::Assert {
+        let prefix: &[u8] = if enable_colors {
+            pfmt!("<r><red>Assertion failed<r>: ", true).as_bytes()
+        } else {
+            b"Assertion failed: "
+        };
+        let ew = console.error_writer();
+        let _ = ew.write_all(prefix);
+    }
     let default_indent = console.default_indent.get();
 
     let mut raw_writer = if is_stderr {
